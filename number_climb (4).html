@@ -1,0 +1,2222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Number Climb</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#0e0a1a;
+  --fg:#f4efff;
+  --mut:#a79bc9;
+  --pan:#1b1433;
+  --bd:#3a2f63;
+  --acc:#fbbf24;
+  --ok:#4ade80;
+  --bad:#f87171;
+  --t0:#8b8aa3;
+  --t1:#60a5fa;
+  --t2:#c084fc;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -10%,#3b1d6e 0,#140f24 55%,#0a0812 100%) fixed;
+  color:var(--fg);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100vh;
+  transition:background .6s ease;
+}
+body.zone-1{background:radial-gradient(ellipse at 50% -10%,#4c1d19 0,#190e14 55%,#0c070c 100%) fixed}
+body.zone-2{background:radial-gradient(ellipse at 50% -10%,#1e3a8a 0,#10172e 55%,#080b17 100%) fixed}
+body.zone-3{background:radial-gradient(ellipse at 50% -10%,#6b21a8 0,#1a102e 55%,#0c0717 100%) fixed}
+body.zone-4{background:radial-gradient(ellipse at 50% -10%,#0f766e 0,#0d1f26 55%,#071014 100%) fixed}
+body.zone-5{background:radial-gradient(ellipse at 50% -10%,#9a3412 0,#24111e 55%,#12080f 100%) fixed}
+#app{max-width:760px;margin:0 auto;padding:0 0 96px}
+h1{
+  background:linear-gradient(90deg,#fbbf24,#f472b6,#818cf8);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  font-size:28px;
+  margin:0;
+  letter-spacing:.02em;
+}
+h2{font-size:17px;margin:0 0 10px}
+button{
+  font:inherit;
+  border:1px solid #ffffff24;
+  background:#ffffff14;
+  color:var(--fg);
+  padding:8px 14px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .12s,filter .15s,background .15s;
+}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:scale(.97)}
+button.on,button.pri{
+  background:linear-gradient(135deg,#f59e0b,#ec4899);
+  border:0;
+  color:#fff;
+  font-weight:700;
+  box-shadow:0 4px 16px #ec489955;
+}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{
+  font:inherit;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid #ffffff28;
+  background:#140e29;
+  color:var(--fg);
+  max-width:100%;
+}
+.panel,.stat{
+  background:#ffffff0d;
+  backdrop-filter:blur(8px);
+  border:1px solid #ffffff1f;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-bottom:10px}
+.stat{padding:9px;margin-bottom:0}
+.stat small{color:var(--mut);display:block;font-size:11px}
+.stat b{font-size:17px}
+.hand{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.card{
+  width:116px;
+  border-radius:16px;
+  padding:8px;
+  text-align:center;
+  cursor:pointer;
+  position:relative;
+  background:linear-gradient(160deg,#2a2150,#17112e);
+  border:2px solid var(--rc,#8b8aa3);
+  box-shadow:0 8px 18px #0008;
+  overflow:hidden;
+  animation:deal .4s both;
+  transition:transform .14s,box-shadow .14s;
+  user-select:none;
+}
+.card:hover{transform:translateY(-6px) rotate(-1deg)}
+.card.sel{transform:translateY(-16px) scale(1.05);box-shadow:0 0 24px var(--rc),0 10px 20px #000a}
+.card.mini{width:78px;font-size:11px;padding:5px;cursor:default}
+.card.mini:hover{transform:none}
+.card.lock{opacity:.35;filter:grayscale(1)}
+.r0{--rc:#9ca3af}
+.r1{--rc:#4ade80}
+.r2{--rc:#38bdf8;box-shadow:0 0 14px #38bdf866}
+.r3{--rc:#c084fc;box-shadow:0 0 20px #c084fc88}
+.r4{--rc:#fbbf24;box-shadow:0 0 28px #fbbf24aa;animation:deal .4s both,glow 2s infinite alternate}
+.t3{background:linear-gradient(160deg,#3b1d54,#190e2b)}
+.card .art{
+  height:68px;
+  border-radius:10px;
+  background:radial-gradient(circle,#ffffff22,#0005);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:36px;
+}
+.card.mini .art{height:42px;font-size:22px}
+.rar{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--rc);font-weight:800}
+.card b{display:block;font-size:13px;margin-top:4px;color:#fff}
+.card.mini b{font-size:11px}
+.val{font-size:17px;font-weight:800;color:var(--acc)}
+.card.mini .val{font-size:12px}
+.card small{color:var(--mut);font-size:10px;display:block;min-height:14px}
+.foil{
+  display:none;
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,transparent 35%,#fff5 48%,transparent 60%);
+  background-size:250% 100%;
+  animation:shine 2.8s infinite;
+  pointer-events:none;
+}
+.r3 .foil,.r4 .foil,.t2 .foil,.t3 .foil{display:block}
+.new{
+  position:absolute;
+  top:8px;
+  right:-26px;
+  background:#ef4444;
+  color:#fff;
+  font:700 9px sans-serif;
+  padding:2px 26px;
+  transform:rotate(40deg);
+  z-index:2;
+}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 6px;border-bottom:1px solid #ffffff1a;text-align:left;font-size:13px}
+th{color:var(--mut);font-weight:600}
+.msg{text-align:center;color:var(--mut);min-height:22px;margin:6px 0}
+.big{font-size:40px;font-weight:900;text-align:center;text-shadow:0 0 24px #fbbf2488}
+.good{color:var(--ok)}
+.bad{color:var(--bad)}
+.bar{height:8px;background:#ffffff1a;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899)}
+.hud{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:10px 14px;
+  background:#0e0a1aee;
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid #ffffff1a;
+}
+.av{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  background:linear-gradient(135deg,#f59e0b,#ec4899);
+  box-shadow:0 0 14px #ec489988;
+  cursor:pointer;
+  user-select:none;
+}
+.hi{flex:1;min-width:0}
+.hi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi small{color:var(--mut);display:block;font-size:12px}
+.hi .bar{height:6px;margin-top:4px}
+.chip{
+  background:#ffffff14;
+  border:1px solid #ffffff22;
+  border-radius:20px;
+  padding:4px 11px;
+  font-weight:700;
+  font-size:13px;
+}
+.main{padding:14px}
+.nav{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  display:flex;
+  justify-content:center;
+  gap:4px;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+  background:#0e0a1af5;
+  border-top:1px solid #ffffff22;
+  z-index:6;
+}
+.nav button{
+  flex:1;
+  max-width:130px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background:none;
+  border:0;
+  box-shadow:none;
+  color:var(--mut);
+  font-size:11px;
+  padding:4px;
+}
+.nav button span{font-size:20px}
+.nav button.on{color:#fbbf24;transform:translateY(-2px)}
+.hero,.title{text-align:center;padding:24px 10px}
+.logo{
+  font-size:52px;
+  line-height:.95;
+  font-weight:900;
+  letter-spacing:.04em;
+  background:linear-gradient(180deg,#fde68a,#f59e0b 50%,#ec4899);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 4px 0 #4c1d95);
+}
+.play{
+  font-size:24px;
+  padding:14px 48px;
+  border-radius:40px;
+  margin:16px 0;
+  animation:pulse 1.8s infinite;
+}
+.fan{display:flex;justify-content:center;margin-top:12px}
+.fan .card{margin:0 -6px}
+.fan .card:nth-child(1){transform:rotate(-10deg)}
+.fan .card:nth-child(2){transform:translateY(-10px)}
+.fan .card:nth-child(3){transform:rotate(10deg)}
+.table{
+  background:radial-gradient(ellipse at 50% 30%,#2b1a55 0,#150f2b 72%);
+  border:2px solid #ffffff22;
+  border-radius:24px;
+  padding:14px;
+  box-shadow:inset 0 0 60px #000a;
+}
+.ring{
+  width:146px;
+  height:146px;
+  border-radius:50%;
+  margin:6px auto 10px;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  background:radial-gradient(#150f2b 58%,transparent 59%),conic-gradient(#fbbf24 var(--p,0%),#ffffff1f 0);
+  box-shadow:0 0 28px #f59e0b44;
+}
+.ring b{font-size:28px;line-height:1.1}
+.ring small{color:var(--mut);font-size:12px}
+.formula-box{
+  background:#0c0818aa;
+  border:1px solid #ffffff1c;
+  border-radius:12px;
+  padding:8px 12px;
+  text-align:center;
+  font-size:13px;
+  color:var(--mut);
+  margin:8px 0;
+}
+.synergy-pill{
+  display:inline-block;
+  background:#f59e0b29;
+  border:1px solid #fbbf2466;
+  color:#fde68a;
+  border-radius:999px;
+  padding:2px 9px;
+  font-size:11px;
+  font-weight:700;
+  margin:2px;
+}
+.boss-banner{
+  background:linear-gradient(90deg,#7f1d1d99,#4c1d9599);
+  border:1px solid #f8717188;
+  border-radius:12px;
+  padding:8px 12px;
+  margin-bottom:10px;
+  font-size:13px;
+}
+.badge{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  background:#ffffff1a;
+}
+#pop{
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  z-index:20;
+  animation:pop 1.4s both;
+}
+.pn{font-size:68px;font-weight:900;color:#fbbf24;text-shadow:0 0 30px #f59e0b,0 4px 0 #7c2d12}
+.pl{font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 10px #000}
+.pt{position:fixed;font-size:26px;pointer-events:none;z-index:19;animation:fly 1s ease-out both}
+.shake{animation:shake .4s}
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:#06040dcc;
+  backdrop-filter:blur(6px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:30;
+}
+.modal-card{
+  max-width:480px;
+  width:100%;
+  background:linear-gradient(160deg,#231a45,#130d26);
+  border:1px solid #ffffff2e;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 20px 50px #000c;
+  animation:deal .25s ease-out both;
+}
+.tut-dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.tut-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff2a;display:block}
+.tut-dots i.on{background:#fbbf24;width:20px;border-radius:6px}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px}
+.mp-player{
+  background:#120d26cc;
+  border:1px solid #ffffff24;
+  border-radius:12px;
+  padding:8px 10px;
+  font-size:12px;
+}
+.mp-player.dead{opacity:.5;border-color:#ef444466;background:#2b0d14aa}
+.mp-player.me{border-color:#fbbf24aa}
+.pot-box{
+  background:radial-gradient(circle,#4c1d9555,#140d29aa);
+  border:1px solid #f59e0b66;
+  border-radius:14px;
+  padding:10px;
+  margin-bottom:10px;
+}
+@keyframes deal{from{opacity:0;transform:translateY(30px) scale(.8) rotate(5deg)}}
+@keyframes glow{to{box-shadow:0 0 36px #fbbf24}}
+@keyframes shine{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}18%{transform:scale(1.12);opacity:1}80%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+@keyframes shake{25%{transform:translate(-7px,4px)}50%{transform:translate(7px,-4px)}75%{transform:translate(-4px,-3px)}}
+@keyframes pulse{50%{transform:scale(1.05);box-shadow:0 0 34px #ec4899}}
+</style>
+</head>
+<body>
+<div id="app">Loading…</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const CARD_ART = {};
+const TIERS = ["Basic", "Power", "Super", "Mythic"];
+const AM = [1, 2, 3.5, 6];
+const MB = [0, 0.5, 1.5, 3];
+const RANKS = ["Rookie", "Counter", "Adder", "Multiplier", "Mathlete", "Prodigy", "Savant", "Titan", "Legend", "Infinity"];
+const RT = [0, 40, 120, 300, 600, 1100, 1900, 3200, 5500, 9000];
+
+const DEFS = {
+  spark: { n: "Spark", k: "add", b: 2, e: "✨" },
+  ember: { n: "Ember", k: "add", b: 3, e: "🔥" },
+  bolt: { n: "Bolt", k: "add", b: 4, e: "⚡" },
+  comet: { n: "Comet", k: "add", b: 6, e: "☄️" },
+  wildfire: { n: "Wildfire", k: "add", b: 8, e: "🌋" },
+  nova: { n: "Nova", k: "add", b: 10, e: "🌟" },
+  prism: { n: "Prism", k: "add", b: 13, e: "💎" },
+  supernova: { n: "Supernova", k: "add", b: 17, e: "☀️" },
+  jackpot: { n: "Jackpot", k: "add", b: 22, e: "🎰" },
+  singularity: { n: "Singularity", k: "add", b: 28, e: "🌀" },
+
+  echo: { n: "Echo", k: "mul", b: 1.5, e: "🔁" },
+  catalyst: { n: "Catalyst", k: "mul", b: 1.75, e: "🧪" },
+  surge: { n: "Surge", k: "mul", b: 2.0, e: "🌊" },
+  resonance: { n: "Resonance", k: "mul", b: 2.3, e: "🎵" },
+  cosmos: { n: "Cosmos", k: "mul", b: 2.8, e: "🌌" },
+  quasar: { n: "Quasar", k: "mul", b: 3.3, e: "💫" },
+  overdrive: { n: "Overdrive", k: "mul", b: 3.7, e: "🚀" },
+  void: { n: "The Void", k: "mul", b: 4.2, e: "🕳️" },
+
+  dice: { n: "Reroll Dice", k: "item", e: "🎲", d: t => "New hand" + (t ? " +" + t + " cards" : "") },
+  glass: { n: "Hourglass", k: "item", e: "⏳", d: t => "+" + (1 + t) + " slot this round" },
+  shield: { n: "Shield", k: "item", e: "🛡️", d: t => (1 + t) + " extra " + (t ? "lives" : "life") },
+  amp: { n: "Amplifier", k: "item", e: "📣", d: t => "Next play ×" + (2 + t) },
+  magnet: { n: "Magnet", k: "item", e: "🧲", d: t => "Draw top " + (2 + t) + " cards" },
+  mirror: { n: "Mirror", k: "item", e: "🪞", d: t => "Clone best card" + (t ? " +" + t + " tier" : "") },
+  anvil: { n: "Anvil", k: "item", e: "⚒️", d: t => "Forge " + (1 + t) + " hand card" + (t ? "s" : "") }
+};
+
+const IDS = Object.keys(DEFS);
+const RAR = {
+  spark: 0, ember: 0, bolt: 1, echo: 1, catalyst: 1, dice: 1, glass: 1, shield: 1,
+  comet: 2, wildfire: 2, surge: 2, resonance: 2, amp: 2, magnet: 2,
+  nova: 3, prism: 3, cosmos: 3, quasar: 3, mirror: 3, anvil: 3,
+  supernova: 4, jackpot: 4, singularity: 4, overdrive: 4, void: 4
+};
+const RN = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
+
+const ZONES = [
+  { name: "Ember Foothills", cls: "zone-1" },
+  { name: "Astral Plains", cls: "zone-2" },
+  { name: "Neon Citadel", cls: "zone-3" },
+  { name: "Void Horizon", cls: "zone-4" },
+  { name: "Infinity Core", cls: "zone-5" }
+];
+
+const BOSSES = [
+  { name: "The Nullifier", rule: "Synergy flat bonuses are suppressed this round.", mod: "noSynergyFlat" },
+  { name: "The Collector", rule: "Maximum 2 cards can be selected this round.", mod: "maxTwo" },
+  { name: "The Warden", rule: "Multiplier cards lose 0.4× effectiveness.", mod: "dampMul" },
+  { name: "The Colossus", rule: "Target score is increased by +35%.", mod: "heavyTarget" },
+  { name: "The Phantom", rule: "Hourglass extra slots are disabled this round.", mod: "noGlass" }
+];
+
+const TUTORIAL_STEPS = [
+  {
+    icon: "🎯",
+    title: "Beat the Rising Target",
+    body: "Each round sets a target score. Select cards in your hand and tap Play Hand to reach or exceed the target and advance up the Climb!"
+  },
+  {
+    icon: "⚡",
+    title: "Chain Add + Multiplier Cards",
+    body: "Add cards (+) build your base score, while Multiplier cards (×) scale the entire sum. Matching pairs, triplets, and special card combos trigger extra synergy bonuses!"
+  },
+  {
+    icon: "🎒",
+    title: "Use Items & Card Swaps",
+    body: "Tap any Item card (Dice, Hourglass, Shield, Amplifier, Magnet, Mirror, Anvil) to activate its instant effect without using a play slot. Use Swaps to cycle unwanted cards."
+  },
+  {
+    icon: "⚔️",
+    title: "Forge Tiers & Multiplayer Modes",
+    body: "After clearing a round, draft a new card or Forge an existing card up a tier. In the Online tab, play Safe Mode with friends or risk cards in Pink Slip Russian Roulette!"
+  }
+];
+
+// ---- Synthesized Web Audio Ambient & SFX Engine ----
+const AudioEngine = (() => {
+  let ctx = null;
+  let muted = false;
+  let started = false;
+  let timer = null;
+  const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+
+  function ensure() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx && !started) {
+      started = true;
+      timer = setInterval(() => {
+        if (!muted && ctx && ctx.state === "running") {
+          const f = notes[Math.floor(Math.random() * notes.length)] * (Math.random() < 0.35 ? 0.5 : 1);
+          tone(f, 1.4, "sine", 0.022);
+        }
+      }, 1700);
+    }
+    return ctx;
+  }
+
+  function tone(freq, dur = 0.14, type = "triangle", vol = 0.06, delay = 0) {
+    const c = ensure();
+    if (!c || muted) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  return {
+    tap() { tone(520, 0.07, "sine", 0.045); },
+    play(ok) {
+      if (ok) {
+        tone(440, 0.16, "triangle", 0.07, 0);
+        tone(554.37, 0.18, "triangle", 0.07, 0.07);
+        tone(659.25, 0.28, "triangle", 0.08, 0.14);
+      } else {
+        tone(220, 0.22, "sawtooth", 0.06, 0);
+        tone(164.81, 0.35, "sawtooth", 0.06, 0.12);
+      }
+    },
+    forge() {
+      tone(587.33, 0.12, "sine", 0.06, 0);
+      tone(880, 0.26, "triangle", 0.07, 0.08);
+    },
+    toggleMute() {
+      muted = !muted;
+      if (!muted) ensure();
+      return muted;
+    },
+    isMuted() { return muted; }
+  };
+})();
+
+// ---- State & Helpers ----
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const fmt = n => Number(Number(n || 0).toFixed(1)).toLocaleString();
+const mk = (id, t = 0) => ({ id, t });
+const ik = c => `${c.id}:${c.t}`;
+
+let fbApp = null, auth = null, db = null, uid = null;
+const appId = typeof __app_id !== "undefined" ? __app_id : "number-climb-web";
+const pubCol = name => collection(db, "artifacts", appId, "public", "data", name);
+const pubDoc = (name, id) => doc(db, "artifacts", appId, "public", "data", name, id);
+let showCloudSetup = false;
+let cloudSetupMsg = "";
+
+let P = null;
+let G = null;
+let view = "play";
+let offline = true;
+let authTab = "login";
+let authMsg = "";
+let showLoginDev = false;
+let devOK = false;
+let devErr = "";
+let devTargetKey = "";
+let devAccounts = [];
+let tutOpen = false;
+let tutStep = 0;
+
+let lbTab = "run";
+let lbRows = [];
+let unsubLB = null;
+
+let openRooms = [];
+let mpRoom = null;
+let mpMsg = "";
+let unsubRooms = null;
+let unsubRoom = null;
+
+const blankProfile = (key, name, passHash = "") => ({
+  key,
+  name,
+  passHash,
+  runs: 0,
+  rp: 0,
+  duelWins: 0,
+  bestRun: 0,
+  bestRunRounds: 0,
+  bestScore: 0,
+  topP: 0,
+  topId: "",
+  topT: 0,
+  col: { spark: 1, ember: 1, bolt: 1, echo: 1, dice: 1, shield: 1 },
+  inv: { "spark:0": 2, "ember:0": 2, "bolt:0": 2, "echo:0": 1, "surge:0": 1, "dice:0": 1, "shield:0": 1 },
+  ban: { status: "active", reason: "", until: 0 },
+  updated: Date.now()
+});
+
+const val = c => {
+  const d = DEFS[c.id];
+  if (!d) return 0;
+  return d.k === "add" ? Math.round(d.b * AM[c.t]) : d.k === "mul" ? Number((d.b + MB[c.t]).toFixed(2)) : 0;
+};
+
+const power = c => {
+  const d = DEFS[c.id];
+  if (!d) return 0;
+  return d.k === "add" ? val(c) : d.k === "mul" ? val(c) * 9 : 6 + c.t * 6;
+};
+
+const label = c => {
+  const d = DEFS[c.id];
+  if (!d) return "";
+  return d.k === "add" ? "+" + val(c) : d.k === "mul" ? "×" + val(c) : "USE";
+};
+
+const rankOf = rp => {
+  let idx = 0;
+  RT.forEach((threshold, i) => { if (rp >= threshold) idx = i; });
+  return idx;
+};
+
+const zoneOf = round => ZONES[Math.min(ZONES.length - 1, Math.floor((round - 1) / 4))];
+const bossOf = round => round % 4 === 0 ? BOSSES[(Math.floor(round / 4) - 1) % BOSSES.length] : null;
+
+const targetOf = round => {
+  const base = Math.round(9 * Math.pow(1.58, round - 1));
+  const boss = bossOf(round);
+  return boss && boss.mod === "heavyTarget" ? Math.round(base * 1.35) : base;
+};
+
+function invList(prof = P) {
+  if (!prof || !prof.inv) return [];
+  return Object.entries(prof.inv)
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => {
+      const [id, tier] = key.split(":");
+      return DEFS[id] ? { c: mk(id, Number(tier)), n: count } : null;
+    })
+    .filter(Boolean);
+}
+
+function addInv(prof, card, delta = 1) {
+  if (!prof) return;
+  prof.inv = prof.inv || {};
+  const k = ik(card);
+  const next = Math.max(0, (prof.inv[k] || 0) + delta);
+  if (next > 0) prof.inv[k] = next;
+  else delete prof.inv[k];
+  if (delta > 0) unlockCard(prof, card);
+}
+
+function unlockCard(prof, card) {
+  if (!prof || !DEFS[card.id]) return;
+  prof.col = prof.col || {};
+  prof.col[card.id] = (prof.col[card.id] || 0) | (1 << card.t);
+  const p = power(card);
+  if (p > (prof.topP || 0)) {
+    prof.topP = p;
+    prof.topId = card.id;
+    prof.topT = card.t;
+  }
+}
+
+function rollCardId(highRarityOnly = false, round = 1) {
+  const counts = [0, 0, 0, 0, 0];
+  IDS.forEach(id => counts[RAR[id]]++);
+  const weights = [48, 28, 15, 7, 2];
+  const boost = 1 + round * 0.06;
+  const list = IDS.map(id => {
+    const r = RAR[id];
+    if (highRarityOnly && r < 2) return 0;
+    return (weights[r] * (r > 1 ? boost : 1)) / counts[r];
+  });
+  let roll = Math.random() * list.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < IDS.length; i++) {
+    roll -= list[i];
+    if (roll <= 0) return IDS[i];
+  }
+  return IDS[0];
+}
+
+function cardHTML(c, o = {}) {
+  const d = DEFS[c.id] || DEFS.spark;
+  const r = RAR[c.id] ?? 0;
+  const art = CARD_ART[c.id];
+  const isNew = o.a === "pick" && P && !((P.col?.[c.id] || 0) & (1 << c.t));
+  return `<div class="card r${r} t${c.t} ${o.sel ? "sel" : ""} ${o.mini ? "mini" : ""} ${o.lock ? "lock" : ""}" ${o.a ? `onclick="window.act('${o.a}',${o.i})"` : ""}>
+    ${isNew ? `<i class="new">NEW</i>` : ""}
+    <div class="rar">${o.lock ? "" : RN[r]}</div>
+    <div class="art">${o.lock ? "?" : art ? `<img src="${esc(art)}" alt="">` : `<span>${d.e}</span>`}</div>
+    <b>${o.lock ? "???" : d.n}</b>
+    <div class="val">${o.lock ? "" : label(c)}</div>
+    <small>${o.lock ? "" : (d.k === "item" ? d.d(c.t) : "★".repeat(c.t + 1))}</small>
+    <u class="foil"></u>
+  </div>`;
+}
+
+function flashScore(score, tg) {
+  const ratio = score / Math.max(1, tg);
+  const el = document.createElement("div");
+  el.id = "pop";
+  el.innerHTML = `<div class="pn">0</div><div class="pl">${score < tg ? "So close..." : ratio >= 3 ? "INSANE!!" : ratio >= 2 ? "OVERKILL!" : ratio >= 1.3 ? "Great!" : "Cleared!"}</div>`;
+  document.body.appendChild(el);
+  const num = el.firstChild;
+  const t0 = performance.now();
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / 650);
+    num.textContent = fmt(score * p * (2 - p));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+  if (score >= tg) {
+    const icons = ["✨", "⭐", "💥", "🔥", "💎"];
+    for (let i = 0; i < Math.min(36, 12 + ratio * 7); i++) {
+      const pt = document.createElement("span");
+      pt.className = "pt";
+      pt.textContent = icons[i % icons.length];
+      pt.style.cssText = `left:50%;top:45%;--dx:${(Math.random() - 0.5) * 580}px;--dy:${(Math.random() - 0.8) * 480}px`;
+      document.body.appendChild(pt);
+      setTimeout(() => pt.remove(), 1100);
+    }
+    if (ratio >= 2) {
+      document.body.classList.add("shake");
+      setTimeout(() => document.body.classList.remove("shake"), 450);
+    }
+  }
+  setTimeout(() => el.remove(), 1450);
+}
+
+// ---- Password Hashing & Local/Cloud Account Storage ----
+async function hashPass(str) {
+  const msg = "nc_v2:" + String(str);
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.digest === "function") {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) {}
+  }
+  // Fallback deterministic hash for non-HTTPS LAN/NPM origins where crypto.subtle is unavailable
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < msg.length; i++) {
+    const ch = msg.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+}
+
+function getLocalAccounts() {
+  try {
+    return JSON.parse(localStorage.getItem("nc_accounts_v2") || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalAccounts(map) {
+  try {
+    localStorage.setItem("nc_accounts_v2", JSON.stringify(map));
+  } catch (e) {}
+}
+
+function checkBanStatus(prof) {
+  if (!prof || !prof.ban || prof.ban.status === "active") return null;
+  if (prof.ban.status === "suspended") {
+    if (prof.ban.until && Date.now() > prof.ban.until) {
+      prof.ban = { status: "active", reason: "", until: 0 };
+      return null;
+    }
+    const left = prof.ban.until ? ` until ${new Date(prof.ban.until).toLocaleString()}` : "";
+    return `Account suspended${left}. Reason: ${prof.ban.reason || "Moderator action"}`;
+  }
+  if (prof.ban.status === "banned") {
+    return `Account permanently banned. Reason: ${prof.ban.reason || "Moderator action"}`;
+  }
+  return null;
+}
+
+async function saveProfile(prof = P) {
+  if (!prof) return;
+  prof.updated = Date.now();
+  const map = getLocalAccounts();
+  map[prof.key] = prof;
+  saveLocalAccounts(map);
+  try {
+    localStorage.setItem("nc_session_key", prof.key);
+  } catch (e) {}
+  if (!offline && db) {
+    try {
+      await setDoc(pubDoc("profiles", prof.key), prof, { merge: true });
+    } catch (e) {}
+  }
+}
+
+async function loadAccountByKey(key) {
+  const localMap = getLocalAccounts();
+  let prof = localMap[key] || null;
+  if (!offline && db) {
+    try {
+      const snap = await getDoc(pubDoc("profiles", key));
+      if (snap.exists()) {
+        prof = Object.assign(blankProfile(key, snap.data().name || key), snap.data());
+        localMap[key] = prof;
+        saveLocalAccounts(localMap);
+      }
+    } catch (e) {}
+  }
+  return prof;
+}
+
+async function refreshAllAccounts() {
+  const map = getLocalAccounts();
+  devAccounts = Object.values(map);
+  if (!offline && db && !unsubProfiles) {
+    try {
+      unsubProfiles = onSnapshot(pubCol("profiles"), snap => {
+        const merged = getLocalAccounts();
+        snap.forEach(d => {
+          const cloudProf = Object.assign(blankProfile(d.id, d.data().name || d.id), d.data());
+          const localProf = merged[d.id];
+          if (!localProf || (cloudProf.updated || 0) >= (localProf.updated || 0)) {
+            merged[d.id] = cloudProf;
+          }
+        });
+        saveLocalAccounts(merged);
+        devAccounts = Object.values(merged);
+        if (P && merged[P.key]) {
+          const banMsg = checkBanStatus(merged[P.key]);
+          if (banMsg) {
+            authMsg = banMsg;
+            P = null;
+            G = null;
+          } else if ((merged[P.key].updated || 0) > (P.updated || 0)) {
+            P = merged[P.key];
+          }
+        }
+        render();
+      }, () => {});
+    } catch (e) {}
+  }
+}
+
+let unsubProfiles = null;
+
+// ---- Cloud Initialization ----
+// Optional: Paste your Firebase Web App config here so ALL visitors connect automatically without pasting it themselves.
+const DEFAULT_FIREBASE_CONFIG = null;
+
+async function initCloud() {
+  render();
+  const timeoutPromise = new Promise(resolve => setTimeout(() => resolve("timeout"), 3500));
+  try {
+    let rawCfg = null;
+    if (typeof __firebase_config !== "undefined" && __firebase_config) {
+      rawCfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+    } else if (window.FIREBASE_CONFIG) {
+      rawCfg = typeof window.FIREBASE_CONFIG === "string" ? JSON.parse(window.FIREBASE_CONFIG) : window.FIREBASE_CONFIG;
+    } else {
+      const savedCfg = localStorage.getItem("nc_firebase_config");
+      if (savedCfg) rawCfg = JSON.parse(savedCfg);
+      else if (DEFAULT_FIREBASE_CONFIG) rawCfg = DEFAULT_FIREBASE_CONFIG;
+    }
+
+    if (rawCfg && rawCfg.apiKey && rawCfg.projectId) {
+      fbApp = initializeApp(rawCfg);
+      auth = getAuth(fbApp);
+      db = getFirestore(fbApp);
+      const authTask = (async () => {
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        return auth.currentUser?.uid || null;
+      })();
+      const res = await Promise.race([authTask, timeoutPromise]);
+      if (res && res !== "timeout") {
+        uid = res;
+        offline = false;
+      }
+    }
+  } catch (e) {
+    offline = true;
+  }
+
+  try {
+    const savedKey = localStorage.getItem("nc_session_key");
+    if (savedKey) {
+      const prof = await loadAccountByKey(savedKey);
+      if (prof) {
+        const banMsg = checkBanStatus(prof);
+        if (!banMsg) {
+          P = prof;
+          devTargetKey = prof.key;
+        } else {
+          authMsg = banMsg;
+          try { localStorage.removeItem("nc_session_key"); } catch (e) {}
+        }
+      }
+    }
+  } catch (e) {}
+
+  await refreshAllAccounts();
+  subscribeLeaderboard();
+  subscribeRooms();
+  render();
+}
+
+// ---- Auth & Login Dev Mode ----
+window.handleAuth = async () => {
+  AudioEngine.tap();
+  const name = ($("#authName")?.value || "").trim().slice(0, 20);
+  const pass = $("#authPass")?.value || "";
+  authMsg = "";
+  if (!name || pass.length < 4) {
+    authMsg = "Enter a username and a password (4+ characters).";
+    return render();
+  }
+  const key = name.toLowerCase();
+  const h = await hashPass(pass);
+  const existing = await loadAccountByKey(key);
+
+  if (authTab === "register") {
+    if (existing) {
+      authMsg = "That username already exists. Switch to Log In.";
+      return render();
+    }
+    const fresh = blankProfile(key, name, h);
+    await saveProfile(fresh);
+    P = fresh;
+    devTargetKey = P.key;
+    tutOpen = true;
+    tutStep = 0;
+    view = "play";
+    render();
+  } else {
+    if (!existing) {
+      authMsg = "Account not found. Switch to Create Account.";
+      return render();
+    }
+    if (existing.passHash && existing.passHash !== h) {
+      authMsg = "Incorrect password.";
+      return render();
+    }
+    const banMsg = checkBanStatus(existing);
+    if (banMsg) {
+      authMsg = banMsg;
+      return render();
+    }
+    P = existing;
+    devTargetKey = P.key;
+    await saveProfile(P);
+    view = "play";
+    render();
+  }
+};
+
+window.logout = () => {
+  AudioEngine.tap();
+  leaveRoom();
+  P = null;
+  G = null;
+  try { localStorage.removeItem("nc_session_key"); } catch (e) {}
+  render();
+};
+
+window.unlockDev = async () => {
+  AudioEngine.tap();
+  const pw = $("#devPassInput")?.value || "";
+  devErr = "";
+  if (pw.length < 4) {
+    devErr = "Enter a developer password (4+ characters).";
+    return render();
+  }
+  const h = await hashPass(pw);
+  if (!offline && db) {
+    try {
+      const cfgRef = pubDoc("config", "dev_access");
+      const snap = await getDoc(cfgRef);
+      if (!snap.exists()) {
+        await setDoc(cfgRef, { hash: h, setAt: Date.now() });
+        devOK = true;
+      } else if (snap.data().hash === h) {
+        devOK = true;
+      } else {
+        devErr = "Invalid developer password.";
+      }
+    } catch (e) {
+      devErr = "Cloud dev verification failed.";
+    }
+  } else {
+    const localHash = localStorage.getItem("nc_dev_hash");
+    if (!localHash) {
+      localStorage.setItem("nc_dev_hash", h);
+      devOK = true;
+    } else if (localHash === h) {
+      devOK = true;
+    } else {
+      devErr = "Invalid developer password.";
+    }
+  }
+
+  if (devOK) {
+    await refreshAllAccounts();
+    if (!P) {
+      const devProf = (await loadAccountByKey("developer")) || blankProfile("developer", "Developer", h);
+      await saveProfile(devProf);
+      P = devProf;
+    }
+    devTargetKey = P.key;
+    view = "dev";
+  }
+  render();
+};
+
+// ---- Formula & Synergy Engine ----
+function evaluateSelection(hand, selIndices, amp = 1, boss = null) {
+  let baseAdd = 0;
+  let multProduct = 1;
+  let flatBonus = 0;
+  let extraMult = 1;
+  const tags = [];
+  const chosen = selIndices.map(i => hand[i]).filter(Boolean);
+
+  const counts = {};
+  let addCount = 0;
+  let mulCount = 0;
+
+  chosen.forEach(c => {
+    const d = DEFS[c.id];
+    counts[c.id] = (counts[c.id] || 0) + 1;
+    if (d.k === "add") {
+      baseAdd += val(c);
+      addCount++;
+    } else if (d.k === "mul") {
+      let m = val(c);
+      if (boss && boss.mod === "dampMul") m = Math.max(1.1, Number((m - 0.4).toFixed(2)));
+      multProduct *= m;
+      mulCount++;
+    }
+  });
+
+  Object.entries(counts).forEach(([id, cnt]) => {
+    if (cnt === 2) {
+      flatBonus += 6;
+      tags.push(`Pair (${DEFS[id].n}) +6`);
+    } else if (cnt >= 3) {
+      flatBonus += 18;
+      extraMult *= 1.25;
+      tags.push(`Triplet (${DEFS[id].n}) +18 & ×1.25`);
+    }
+  });
+
+  if (addCount > 0 && mulCount > 0) {
+    flatBonus += 4 * mulCount;
+    tags.push(`Chain +${4 * mulCount}`);
+  }
+  if (counts.spark && counts.ember) {
+    flatBonus += 8;
+    tags.push("Ignition +8");
+  }
+  if (counts.nova && counts.supernova) {
+    extraMult *= 1.4;
+    tags.push("Binary Star ×1.4");
+  }
+  if (counts.singularity && counts.void) {
+    extraMult *= 1.75;
+    tags.push("Event Horizon ×1.75");
+  }
+  if (counts.echo && counts.resonance) {
+    extraMult *= 1.3;
+    tags.push("Harmonic ×1.3");
+  }
+
+  if (boss && boss.mod === "noSynergyFlat") {
+    flatBonus = 0;
+  }
+
+  const totalMult = Number((multProduct * extraMult * amp).toFixed(2));
+  const total = Math.round((baseAdd + flatBonus) * totalMult);
+  return { baseAdd, flatBonus, totalMult, total, tags };
+}
+
+// ---- Single-Player & Multiplayer Run Logic ----
+function buildRunDeck() {
+  const base = ["spark", "spark", "ember", "ember", "bolt", "bolt", "echo", "surge", "dice", "shield"].map(id => mk(id, 0));
+  const topOwned = invList(P)
+    .sort((a, b) => power(b.c) - power(a.c))
+    .slice(0, 8)
+    .map(entry => mk(entry.c.id, entry.c.t));
+  return [...base, ...topOwned];
+}
+
+window.startRun = (mpMode = null) => {
+  AudioEngine.tap();
+  const deck = buildRunDeck();
+  deck.forEach(c => unlockCard(P, c));
+  G = {
+    mpMode,
+    deck,
+    round: 1,
+    slots: 3,
+    swaps: 2,
+    shield: 0,
+    amp: 1,
+    total: 0,
+    cleared: 0,
+    hand: [],
+    sel: [],
+    phase: "play",
+    msg: "",
+    offers: [],
+    last: 0
+  };
+  dealHand();
+  view = "game";
+  applyZoneTheme();
+  render();
+};
+
+function applyZoneTheme() {
+  document.body.className = G && view === "game" ? zoneOf(G.round).cls : "";
+}
+
+function dealHand(extra = 0) {
+  const shuffled = G.deck.slice().sort(() => Math.random() - 0.5);
+  G.hand = shuffled.slice(0, Math.min(shuffled.length, 6 + extra));
+  G.sel = [];
+}
+
+window.swapSelected = () => {
+  if (!G || G.phase !== "play" || G.swaps <= 0 || !G.sel.length) return;
+  AudioEngine.tap();
+  const keep = G.hand.filter((_, idx) => !G.sel.includes(idx));
+  const pool = G.deck.filter(c => !keep.includes(c)).sort(() => Math.random() - 0.5);
+  const needed = G.sel.length;
+  G.hand = [...keep, ...pool.slice(0, needed)];
+  G.sel = [];
+  G.swaps--;
+  G.msg = `Swapped ${needed} card${needed > 1 ? "s" : ""}!`;
+  render();
+};
+
+function useItemCard(idx) {
+  const c = G.hand[idx];
+  const boss = bossOf(G.round);
+  if (c.id === "glass" && boss && boss.mod === "noGlass") {
+    G.msg = "The Phantom blocks Hourglass this round!";
+    return render();
+  }
+  AudioEngine.tap();
+  const deckIdx = G.deck.indexOf(c);
+  if (deckIdx >= 0) G.deck.splice(deckIdx, 1);
+  G.hand.splice(idx, 1);
+  G.sel = [];
+
+  if (c.id === "dice") {
+    dealHand(c.t);
+    G.msg = "Hand rerolled!";
+  } else if (c.id === "glass") {
+    G.slots += 1 + c.t;
+    G.msg = `+${1 + c.t} play slot${c.t ? "s" : ""} this round!`;
+  } else if (c.id === "shield") {
+    G.shield += 1 + c.t;
+    G.msg = `Shield active (+${1 + c.t} life)`;
+  } else if (c.id === "amp") {
+    G.amp *= 2 + c.t;
+    G.msg = `Next hand amplified ×${G.amp}!`;
+  } else if (c.id === "magnet") {
+    const count = 2 + c.t;
+    const best = G.deck.filter(x => !G.hand.includes(x)).sort((a, b) => power(b) - power(a)).slice(0, count);
+    G.hand.push(...best);
+    G.msg = `Magnet pulled ${best.length} top card(s)!`;
+  } else if (c.id === "mirror") {
+    const nonItems = G.hand.filter(x => DEFS[x.id].k !== "item").sort((a, b) => power(b) - power(a));
+    if (nonItems.length) {
+      const src = nonItems[0];
+      const clone = mk(src.id, Math.min(3, src.t + c.t));
+      G.hand.push(clone);
+      G.msg = `Mirrored ${DEFS[clone.id].n} (${TIERS[clone.t]})!`;
+    } else {
+      G.msg = "No scoring card in hand to mirror.";
+    }
+  } else if (c.id === "anvil") {
+    let upgraded = 0;
+    const limit = 1 + c.t;
+    for (const hCard of G.hand) {
+      if (upgraded >= limit) break;
+      if (hCard.t < 3) {
+        hCard.t++;
+        upgraded++;
+      }
+    }
+    G.msg = `Anvil forged ${upgraded} hand card(s) up a tier!`;
+  }
+  render();
+}
+
+window.toggleCard = idx => {
+  if (!G || G.phase !== "play") return;
+  const c = G.hand[idx];
+  if (!c) return;
+  if (DEFS[c.id].k === "item") return useItemCard(idx);
+  AudioEngine.tap();
+  const boss = bossOf(G.round);
+  const maxSlots = boss && boss.mod === "maxTwo" ? Math.min(2, G.slots) : G.slots;
+  const pos = G.sel.indexOf(idx);
+  if (pos >= 0) {
+    G.sel.splice(pos, 1);
+  } else if (G.sel.length < maxSlots) {
+    G.sel.push(idx);
+  }
+  render();
+};
+
+window.playHand = async () => {
+  if (!G || G.phase !== "play" || !G.sel.length) return;
+  const boss = bossOf(G.round);
+  const ev = evaluateSelection(G.hand, G.sel, G.amp, boss);
+  const s = ev.total;
+  const tg = targetOf(G.round);
+  G.last = s;
+  G.amp = 1;
+  G.total += s;
+
+  if (!G.mpMode && s > (P.bestScore || 0)) {
+    P.bestScore = s;
+  }
+
+  if (s >= tg) {
+    AudioEngine.play(true);
+    G.cleared++;
+    G.phase = "reward";
+    G.msg = `Cleared with ${fmt(s)}!` + (s >= tg * 2 ? " OVERKILL BONUS!" : "");
+    const offerCount = s >= tg * 2 ? 4 : 3;
+    G.offers = Array.from({ length: offerCount }, (_, k) => {
+      const r = G.round;
+      const x = Math.random();
+      let t = 0;
+      if (x < Math.max(0, 0.03 * (r - 3))) t = 3;
+      else if (x < 0.03 * (r - 3) + Math.max(0, 0.06 * (r - 1))) t = 2;
+      else if (x < 0.45) t = 1;
+      return mk(rollCardId(k === 0 && r % 3 === 0, r), t);
+    });
+    if (G.mpMode === "pinkslip") {
+      G.phase = "roulette";
+      G.msg = "Round cleared! Pull the trigger in Pink Slip Russian Roulette!";
+    }
+    await syncRunProgress(false);
+  } else if (G.shield > 0) {
+    AudioEngine.play(false);
+    G.shield--;
+    G.msg = `Scored ${fmt(s)} (needed ${fmt(tg)}). Shield saved you!`;
+    dealHand();
+  } else {
+    AudioEngine.play(false);
+    G.phase = "over";
+    G.msg = `Scored ${fmt(s)}, needed ${fmt(tg)}.`;
+    await syncRunProgress(true);
+  }
+  render();
+  flashScore(s, tg);
+};
+
+window.pickReward = async idx => {
+  if (!G || G.phase !== "reward") return;
+  AudioEngine.tap();
+  const c = G.offers[idx];
+  G.deck.push(c);
+  if (!G.mpMode) {
+    unlockCard(P, c);
+    addInv(P, c, 1);
+  }
+  advanceRound();
+  await saveProfile(P);
+  render();
+};
+
+window.forgeDeckCard = async idx => {
+  if (!G || G.phase !== "reward") return;
+  const targetCard = G.deck[idx];
+  if (!targetCard || targetCard.t >= 3) return;
+  AudioEngine.forge();
+  targetCard.t++;
+  if (!G.mpMode) {
+    unlockCard(P, targetCard);
+  }
+  advanceRound();
+  await saveProfile(P);
+  render();
+};
+
+function advanceRound() {
+  G.round++;
+  G.slots = 3;
+  G.swaps = 2;
+  G.phase = "play";
+  G.msg = "";
+  dealHand();
+  applyZoneTheme();
+}
+
+async function syncRunProgress(isOver) {
+  if (!G.mpMode) {
+    if (G.total > (P.bestRun || 0)) {
+      P.bestRun = G.total;
+      P.bestRunRounds = G.cleared;
+    }
+    if (isOver) {
+      P.runs = (P.runs || 0) + 1;
+      P.rp = (P.rp || 0) + G.cleared * 10 + Math.floor(G.total / 25);
+    }
+    await saveProfile(P);
+  } else if (mpRoom && !offline && db) {
+    try {
+      const roomRef = pubDoc("mp_rooms", mpRoom.id);
+      const snap = await getDoc(roomRef);
+      if (snap.exists()) {
+        const data = snap.data();
+        const players = { ...(data.players || {}) };
+        if (players[P.key]) {
+          players[P.key].round = G.round;
+          players[P.key].score = G.total;
+          if (isOver) players[P.key].alive = false;
+        }
+        await updateDoc(roomRef, { players });
+      }
+    } catch (e) {}
+  }
+}
+
+window.quitRun = async () => {
+  AudioEngine.tap();
+  if (G && G.mpMode) {
+    await syncRunProgress(true);
+    leaveRoom();
+  }
+  G = null;
+  view = "play";
+  applyZoneTheme();
+  render();
+};
+
+// ---- Multiplayer (Safe Mode & Pink Slip Russian Roulette) ----
+function subscribeRooms() {
+  if (offline || !db) return;
+  if (unsubRooms) unsubRooms();
+  unsubRooms = onSnapshot(pubCol("mp_rooms"), snap => {
+    const list = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if (data && data.status !== "closed") {
+        list.push({ id: d.id, ...data });
+      }
+    });
+    openRooms = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    render();
+  }, () => {});
+}
+
+function attachRoom(roomId) {
+  if (offline || !db) return;
+  if (unsubRoom) unsubRoom();
+  unsubRoom = onSnapshot(pubDoc("mp_rooms", roomId), async snap => {
+    if (!snap.exists()) {
+      mpRoom = null;
+      mpMsg = "Room closed.";
+      return render();
+    }
+    mpRoom = { id: snap.id, ...snap.data() };
+    const players = Object.values(mpRoom.players || {});
+    const alivePlayers = players.filter(pl => pl.alive);
+
+    if (mpRoom.status === "playing" && players.length >= 2 && alivePlayers.length === 1) {
+      const winner = alivePlayers[0];
+      if (winner.key === P.key && !mpRoom.potClaimed) {
+        try {
+          await updateDoc(pubDoc("mp_rooms", roomId), { status: "finished", winnerKey: P.key, potClaimed: true });
+          if (mpRoom.mode === "pinkslip") {
+            const pot = mpRoom.pot || [];
+            pot.forEach(item => addInv(P, mk(item.card.id, item.card.t), 1));
+            P.duelWins = (P.duelWins || 0) + 1;
+            P.rp = (P.rp || 0) + 50;
+            await saveProfile(P);
+            mpMsg = `🏆 You survived Pink Slip Roulette and won all ${pot.length} wagered card(s)!`;
+          } else {
+            P.duelWins = (P.duelWins || 0) + 1;
+            P.rp = (P.rp || 0) + 25;
+            await saveProfile(P);
+            mpMsg = "🏆 Victory! You outlasted everyone in Safe Mode (+25 RP)!";
+          }
+          G = null;
+          view = "mp";
+          applyZoneTheme();
+        } catch (e) {}
+      }
+    }
+
+    if (mpRoom.status === "playing" && !G && mpRoom.players?.[P.key]?.alive) {
+      window.startRun(mpRoom.mode);
+    }
+    render();
+  }, () => {});
+}
+
+function leaveRoom() {
+  if (unsubRoom) {
+    unsubRoom();
+    unsubRoom = null;
+  }
+  mpRoom = null;
+}
+
+window.createMpRoom = async () => {
+  AudioEngine.tap();
+  mpMsg = "";
+  if (offline || !db) {
+    mpMsg = "Online rooms require a cloud connection.";
+    return render();
+  }
+  const mode = $("#mpModeSel")?.value || "safe";
+  const wagerVal = $("#mpWagerSel")?.value || "";
+  let wagerCard = null;
+
+  if (mode === "pinkslip") {
+    if (!wagerVal) {
+      mpMsg = "Select a card from your inventory to wager in Pink Slip mode.";
+      return render();
+    }
+    const [id, t] = wagerVal.split(":");
+    wagerCard = mk(id, Number(t));
+    if ((P.inv?.[ik(wagerCard)] || 0) < 1) {
+      mpMsg = "You do not own that card.";
+      return render();
+    }
+    addInv(P, wagerCard, -1);
+    await saveProfile(P);
+  }
+
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const roomData = {
+    code,
+    mode,
+    hostKey: P.key,
+    hostName: P.name,
+    status: "lobby",
+    createdAt: Date.now(),
+    potClaimed: false,
+    pot: wagerCard ? [{ ownerKey: P.key, ownerName: P.name, card: wagerCard }] : [],
+    players: {
+      [P.key]: {
+        key: P.key,
+        name: P.name,
+        alive: true,
+        round: 1,
+        score: 0,
+        chamber: Math.floor(Math.random() * 6),
+        pulls: 0,
+        wager: wagerCard
+      }
+    }
+  };
+  await setDoc(pubDoc("mp_rooms", code), roomData);
+  attachRoom(code);
+};
+
+window.joinMpRoom = async codeInput => {
+  AudioEngine.tap();
+  mpMsg = "";
+  const code = (codeInput || $("#mpJoinCode")?.value || "").trim().toUpperCase();
+  if (!code) {
+    mpMsg = "Enter a 6-character room code.";
+    return render();
+  }
+  const snap = await getDoc(pubDoc("mp_rooms", code));
+  if (!snap.exists()) {
+    mpMsg = "Room not found.";
+    return render();
+  }
+  const data = snap.data();
+  if (data.status !== "lobby") {
+    mpMsg = "That match has already started.";
+    return render();
+  }
+  const players = { ...(data.players || {}) };
+  if (Object.keys(players).length >= 4 && !players[P.key]) {
+    mpMsg = "Room is full (max 4 players).";
+    return render();
+  }
+
+  let wagerCard = null;
+  const pot = [...(data.pot || [])];
+  if (data.mode === "pinkslip" && !players[P.key]) {
+    const wagerVal = $("#mpWagerSel")?.value || "";
+    if (!wagerVal) {
+      mpMsg = "Select a card to wager before joining a Pink Slip room.";
+      return render();
+    }
+    const [id, t] = wagerVal.split(":");
+    wagerCard = mk(id, Number(t));
+    if ((P.inv?.[ik(wagerCard)] || 0) < 1) {
+      mpMsg = "You do not own that card.";
+      return render();
+    }
+    addInv(P, wagerCard, -1);
+    await saveProfile(P);
+    pot.push({ ownerKey: P.key, ownerName: P.name, card: wagerCard });
+  }
+
+  players[P.key] = {
+    key: P.key,
+    name: P.name,
+    alive: true,
+    round: 1,
+    score: 0,
+    chamber: Math.floor(Math.random() * 6),
+    pulls: 0,
+    wager: wagerCard
+  };
+  await updateDoc(pubDoc("mp_rooms", code), { players, pot });
+  attachRoom(code);
+};
+
+window.quickMatchMp = async () => {
+  AudioEngine.tap();
+  const mode = $("#mpModeSel")?.value || "safe";
+  const match = openRooms.find(r => r.status === "lobby" && r.mode === mode && Object.keys(r.players || {}).length < 4);
+  if (match) {
+    await window.joinMpRoom(match.id);
+  } else {
+    await window.createMpRoom();
+  }
+};
+
+window.startMpMatch = async () => {
+  if (!mpRoom || mpRoom.hostKey !== P.key) return;
+  AudioEngine.tap();
+  await updateDoc(pubDoc("mp_rooms", mpRoom.id), { status: "playing" });
+};
+
+window.pullRouletteTrigger = async () => {
+  if (!G || G.phase !== "roulette" || !mpRoom) return;
+  AudioEngine.tap();
+  const roomRef = pubDoc("mp_rooms", mpRoom.id);
+  const snap = await getDoc(roomRef);
+  if (!snap.exists()) return;
+  const data = snap.data();
+  const players = { ...(data.players || {}) };
+  const me = players[P.key];
+  if (!me) return;
+
+  const hit = me.pulls === me.chamber;
+  me.pulls += 1;
+
+  if (hit) {
+    AudioEngine.play(false);
+    me.alive = false;
+    await updateDoc(roomRef, { players });
+    G.phase = "over";
+    G.msg = "💥 CLICK... BANG! Eliminated in Pink Slip Russian Roulette!";
+  } else {
+    AudioEngine.play(true);
+    await updateDoc(roomRef, { players });
+    G.phase = "reward";
+    G.msg = `😮‍💨 *CLICK* — Empty chamber (${me.pulls}/6)! Pick your round reward.`;
+  }
+  render();
+};
+
+window.copyRoomCode = code => {
+  const ta = document.createElement("textarea");
+  ta.value = code;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  ta.remove();
+  mpMsg = `Copied room code: ${code}`;
+  render();
+};
+
+// ---- Leaderboard ----
+function subscribeLeaderboard() {
+  if (offline || !db) return;
+  if (unsubLB) unsubLB();
+  unsubLB = onSnapshot(pubCol("profiles"), snap => {
+    const arr = [];
+    snap.forEach(d => arr.push(d.data()));
+    lbRows = arr;
+    render();
+  }, () => {});
+}
+
+// ---- Dev Mode Actions ----
+window.devGiveCards = async () => {
+  const target = devAccounts.find(a => a.key === devTargetKey) || P;
+  if (!target) return;
+  const id = $("#devCardId")?.value || "spark";
+  const tier = Number($("#devCardTier")?.value || 0);
+  const qty = Math.max(1, Math.min(99, Number($("#devCardQty")?.value || 1)));
+  addInv(target, mk(id, tier), qty);
+  await saveProfile(target);
+  if (target.key === P.key) P = target;
+  devErr = `Gave ${qty}× ${DEFS[id].n} (${TIERS[tier]}) to ${target.name}.`;
+  render();
+};
+
+window.devUnlockAll = async () => {
+  const target = devAccounts.find(a => a.key === devTargetKey) || P;
+  if (!target) return;
+  IDS.forEach(id => {
+    [0, 1, 2, 3].forEach(t => addInv(target, mk(id, t), 1));
+  });
+  await saveProfile(target);
+  if (target.key === P.key) P = target;
+  devErr = `Unlocked all 100 card variants for ${target.name}.`;
+  render();
+};
+
+window.devRevokeCards = async () => {
+  const target = devAccounts.find(a => a.key === devTargetKey) || P;
+  if (!target) return;
+  const valStr = $("#devRevokeSel")?.value || "";
+  if (!valStr) return;
+  const [id, t] = valStr.split(":");
+  const qty = Math.max(1, Number($("#devRevokeQty")?.value || 1));
+  addInv(target, mk(id, Number(t)), -qty);
+  await saveProfile(target);
+  if (target.key === P.key) P = target;
+  devErr = `Revoked ${qty}× ${DEFS[id].n} (${TIERS[Number(t)]}) from ${target.name}.`;
+  render();
+};
+
+window.devWipeCards = async () => {
+  const target = devAccounts.find(a => a.key === devTargetKey) || P;
+  if (!target) return;
+  target.inv = {};
+  await saveProfile(target);
+  if (target.key === P.key) P = target;
+  devErr = `Cleared all inventory cards from ${target.name}.`;
+  render();
+};
+
+window.devGrantStats = async () => {
+  const target = devAccounts.find(a => a.key === devTargetKey) || P;
+  if (!target) return;
+  target.rp = Math.max(0, Number($("#devRpInput")?.value || 0));
+  target.duelWins = Math.max(0, Number($("#devWinsInput")?.value || 0));
+  await saveProfile(target);
+  if (target.key === P.key) P = target;
+  devErr = `Updated RP & Wins for ${target.name}.`;
+  render();
+};
+
+window.devModeration = async action => {
+  const target = devAccounts.find(a => a.key === devTargetKey);
+  if (!target) return;
+  const reason = ($("#devBanReason")?.value || "").trim() || "Policy violation";
+  const hours = Math.max(1, Number($("#devBanHours")?.value || 24));
+  if (action === "suspend") {
+    target.ban = { status: "suspended", reason, until: Date.now() + hours * 3600 * 1000 };
+    devErr = `Suspended ${target.name} for ${hours} hour(s).`;
+  } else if (action === "ban") {
+    target.ban = { status: "banned", reason, until: 0 };
+    devErr = `Permanently banned ${target.name}.`;
+  } else {
+    target.ban = { status: "active", reason: "", until: 0 };
+    devErr = `Reinstated ${target.name}.`;
+  }
+  await saveProfile(target);
+  render();
+};
+
+// ---- Action Router ----
+window.act = (type, idx) => {
+  if (type === "toggle") window.toggleCard(idx);
+  if (type === "pick") window.pickReward(idx);
+};
+
+window.go = tab => {
+  AudioEngine.tap();
+  view = tab;
+  applyZoneTheme();
+  render();
+};
+
+// ---- Render Views ----
+function renderTutorialModal() {
+  if (!tutOpen) return "";
+  const st = TUTORIAL_STEPS[tutStep] || TUTORIAL_STEPS[0];
+  return `
+    <div class="modal-bg" onclick="if(event.target===this){window.closeTut()}">
+      <div class="modal-card">
+        <div style="font-size:46px;text-align:center">${st.icon}</div>
+        <h2 style="text-align:center;font-size:20px;margin:8px 0">${st.title}</h2>
+        <p style="color:var(--mut);text-align:center;line-height:1.55">${st.body}</p>
+        <div class="tut-dots">${TUTORIAL_STEPS.map((_, i) => `<i class="${i === tutStep ? "on" : ""}"></i>`).join("")}</div>
+        <div class="row" style="justify-content:space-between;margin-top:14px;margin-bottom:0">
+          <button ${tutStep === 0 ? "disabled" : ""} onclick="window.stepTut(-1)">← Back</button>
+          <button onclick="window.closeTut()">Skip</button>
+          ${tutStep < TUTORIAL_STEPS.length - 1
+            ? `<button class="pri" onclick="window.stepTut(1)">Next →</button>`
+            : `<button class="pri" onclick="window.closeTut()">Got It!</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.openTut = () => { AudioEngine.tap(); tutStep = 0; tutOpen = true; render(); };
+window.closeTut = () => { AudioEngine.tap(); tutOpen = false; render(); };
+window.stepTut = d => { AudioEngine.tap(); tutStep = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, tutStep + d)); render(); };
+
+function renderAuthScreen() {
+  return `
+    <div class="title">
+      <div class="logo">NUMBER<br>CLIMB</div>
+      <p style="color:var(--mut)">Build insane card chains, forge Mythic tiers, and survive Pink Slip Roulette.</p>
+      <div class="panel" style="max-width:400px;margin:16px auto;text-align:left">
+        <div class="row" style="justify-content:center">
+          <button class="${authTab === "login" ? "on" : ""}" onclick="window.setAuthTab('login')">Log In</button>
+          <button class="${authTab === "register" ? "on" : ""}" onclick="window.setAuthTab('register')">Create Account</button>
+        </div>
+        <div style="margin-bottom:8px">
+          <small style="color:var(--mut);display:block;margin-bottom:4px">Username</small>
+          <input id="authName" maxlength="20" placeholder="Enter username" style="width:100%">
+        </div>
+        <div style="margin-bottom:12px">
+          <small style="color:var(--mut);display:block;margin-bottom:4px">Password</small>
+          <input id="authPass" type="password" placeholder="Enter password" style="width:100%" onkeydown="if(event.key==='Enter')window.handleAuth()">
+        </div>
+        <button class="pri" style="width:100%" onclick="window.handleAuth()">${authTab === "login" ? "Log In" : "Create Account"}</button>
+        <p class="msg bad">${esc(authMsg)}</p>
+        <div style="border-top:1px solid #ffffff1a;padding-top:10px;margin-top:8px;text-align:center">
+          <button style="font-size:12px;padding:5px 10px" onclick="window.toggleLoginDev()">🛠 Developer Mode</button>
+          ${showLoginDev ? `
+            <div style="margin-top:10px">
+              <input id="devPassInput" type="password" placeholder="Developer password" style="width:100%;margin-bottom:8px" onkeydown="if(event.key==='Enter')window.unlockDev()">
+              <button class="pri" style="width:100%" onclick="window.unlockDev()">Unlock Dev Tools</button>
+              <p class="msg bad">${esc(devErr)}</p>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+      <p class="msg">${offline ? "Local / Offline Storage Active" : "☁️ Cloud Sync Connected"}</p>
+    </div>
+  `;
+}
+
+window.setAuthTab = t => { authTab = t; authMsg = ""; render(); };
+window.toggleLoginDev = () => { showLoginDev = !showLoginDev; devErr = ""; render(); };
+
+function renderGame() {
+  const tg = targetOf(G.round);
+  const zone = zoneOf(G.round);
+  const boss = bossOf(G.round);
+  const ev = evaluateSelection(G.hand, G.sel, G.amp, boss);
+  const pct = Math.min(100, (ev.total / Math.max(1, tg)) * 100);
+
+  let mpBanner = "";
+  if (G.mpMode && mpRoom) {
+    const plist = Object.values(mpRoom.players || {});
+    mpBanner = `
+      <div class="mp-grid">
+        ${plist.map(pl => `
+          <div class="mp-player ${pl.alive ? "" : "dead"} ${pl.key === P.key ? "me" : ""}">
+            <b>${esc(pl.name)} ${pl.key === P.key ? "(You)" : ""}</b>
+            <div>${pl.alive ? `🟢 Round ${pl.round} · ${fmt(pl.score)} pts` : "💀 Eliminated"}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  let body = `
+    <div class="row" style="justify-content:space-between">
+      <span class="badge">🗺️ ${zone.name}</span>
+      <span class="badge">${G.mpMode === "pinkslip" ? "🎰 PINK SLIP" : G.mpMode === "safe" ? "🛡️ SAFE MODE" : "🏔️ SOLO CLIMB"}</span>
+      <button style="padding:4px 10px;font-size:12px" onclick="window.openTut()">❓ Tutorial</button>
+    </div>
+    ${mpBanner}
+    ${boss ? `<div class="boss-banner"><b>👹 BOSS ROUND: ${boss.name}</b> — ${boss.rule}</div>` : ""}
+    <div class="stats">
+      <div class="stat"><small>Round</small><b>${G.round}</b></div>
+      <div class="stat"><small>Target</small><b>${fmt(tg)}</b></div>
+      <div class="stat"><small>Run Total</small><b>${fmt(G.total)}</b></div>
+      <div class="stat"><small>Slots</small><b>${boss && boss.mod === "maxTwo" ? Math.min(2, G.slots) : G.slots}</b></div>
+      <div class="stat"><small>Swaps</small><b>${G.swaps}</b></div>
+      <div class="stat"><small>Shield</small><b>${G.shield}</b></div>
+    </div>
+    <p class="msg">${esc(G.msg)}</p>
+  `;
+
+  if (G.phase === "play") {
+    body += `
+      <div class="ring" style="--p:${pct}%">
+        <b>${fmt(ev.total)}</b>
+        <small>/ ${fmt(tg)}</small>
+      </div>
+      <div class="formula-box">
+        Base <b>${fmt(ev.baseAdd)}</b> + Synergy <b>${fmt(ev.flatBonus)}</b> × Mult <b>${ev.totalMult}×</b> = <b class="${ev.total >= tg ? "good" : ""}">${fmt(ev.total)}</b>
+        <div>${ev.tags.map(t => `<span class="synergy-pill">${esc(t)}</span>`).join("")}</div>
+      </div>
+      <div class="hand">
+        ${G.hand.map((c, i) => cardHTML(c, { a: "toggle", i, sel: G.sel.includes(i) })).join("")}
+      </div>
+      <div class="row" style="justify-content:center">
+        <button class="pri" ${G.sel.length ? "" : "disabled"} onclick="window.playHand()">Play Hand</button>
+        <button ${G.swaps > 0 && G.sel.length ? "" : "disabled"} onclick="window.swapSelected()">Swap (${G.swaps})</button>
+        <button onclick="window.quitRun()">Quit</button>
+      </div>
+    `;
+  } else if (G.phase === "roulette") {
+    const me = mpRoom?.players?.[P.key] || { pulls: 0 };
+    body += `
+      <div class="panel" style="text-align:center;border-color:#ef444488">
+        <div style="font-size:52px">🔫</div>
+        <h2>Pink Slip Russian Roulette</h2>
+        <p class="msg">1 live round in 6 chambers. Chambers pulled: <b>${me.pulls} / 6</b></p>
+        <button class="pri" style="font-size:18px;padding:12px 28px" onclick="window.pullRouletteTrigger()">Pull Trigger</button>
+      </div>
+    `;
+  } else if (G.phase === "reward") {
+    const forgeable = G.deck.map((c, idx) => ({ c, idx })).filter(x => x.c.t < 3);
+    body += `
+      <h2>Draft a New Card</h2>
+      <div class="hand">
+        ${G.offers.map((c, i) => cardHTML(c, { a: "pick", i })).join("")}
+      </div>
+      ${forgeable.length ? `
+        <div class="panel" style="margin-top:12px">
+          <h2 style="font-size:15px">⚒️ Or Forge a Deck Card Up a Tier</h2>
+          <div class="row">
+            <select id="forgeDeckSel">
+              ${forgeable.map(x => `<option value="${x.idx}">${DEFS[x.c.id].e} ${DEFS[x.c.id].n} (${TIERS[x.c.t]} → ${TIERS[x.c.t + 1]})</option>`).join("")}
+            </select>
+            <button class="pri" onclick="window.forgeDeckCard(Number(document.getElementById('forgeDeckSel').value))">Forge Card</button>
+          </div>
+        </div>
+      ` : ""}
+    `;
+  } else if (G.phase === "over") {
+    body += `
+      <div class="panel" style="text-align:center">
+        <div class="big bad">Run Over</div>
+        <p class="msg">${G.cleared} rounds cleared · ${fmt(G.total)} total points</p>
+        <div class="row" style="justify-content:center">
+          ${!G.mpMode ? `<button class="pri" onclick="window.startRun()">Run Again</button>` : ""}
+          <button onclick="window.go('play')">Home</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `<div class="table">${body}</div>`;
+}
+
+function renderMultiplayer() {
+  if (offline || !db || !uid) {
+    return `
+      <div class="panel">
+        <h2>⚔️ Online Multiplayer & NPM Web Hosting</h2>
+        <p class="msg" style="text-align:left">To play online with friends from any browser without downloads, host this file with NPM (e.g., <code>npx serve .</code> or Vite) and connect a free Firebase Web App config below:</p>
+        <div class="row">
+          <button class="pri" onclick="window.toggleCloudSetup()">⚙️ Configure Firebase Cloud</button>
+        </div>
+        ${showCloudSetup ? `
+          <div class="panel" style="background:#120d26;margin-top:10px">
+            <p style="font-size:12px;color:var(--mut);margin-top:0">Paste your Firebase Web Config JSON (from Firebase Console → Project Settings → Your Apps):</p>
+            <textarea id="fbCfgInput" rows="6" style="width:100%;font-family:monospace;font-size:12px;background:#0a0714;color:#f4efff;border:1px solid #ffffff28;border-radius:10px;padding:8px" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'>${esc(localStorage.getItem("nc_firebase_config") || "")}</textarea>
+            <div class="row" style="margin-top:8px;margin-bottom:0">
+              <button class="pri" onclick="window.saveCloudConfig()">Save & Connect</button>
+              <button onclick="window.clearCloudConfig()">Reset</button>
+            </div>
+            <p class="msg bad">${esc(cloudSetupMsg)}</p>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  const owned = invList(P);
+  const wagerOptions = owned.map(item =>
+    `<option value="${item.c.id}:${item.c.t}">${DEFS[item.c.id].e} ${DEFS[item.c.id].n} · ${TIERS[item.c.t]} (×${item.n})</option>`
+  ).join("");
+
+  if (mpRoom) {
+    const players = Object.values(mpRoom.players || {});
+    const pot = mpRoom.pot || [];
+    return `
+      <div class="panel">
+        <div class="row" style="justify-content:space-between">
+          <h2>Room: <span style="color:var(--acc)">${esc(mpRoom.code)}</span></h2>
+          <span class="badge">${mpRoom.mode === "pinkslip" ? "🎰 Pink Slip Roulette" : "🛡️ Safe Mode"}</span>
+        </div>
+        <div class="row">
+          <button onclick="window.copyRoomCode('${esc(mpRoom.code)}')">📋 Copy Code</button>
+          ${mpRoom.hostKey === P.key && mpRoom.status === "lobby"
+            ? `<button class="pri" ${players.length < 2 ? "disabled" : ""} onclick="window.startMpMatch()">▶ Start Match (${players.length}/4)</button>`
+            : ""}
+          <button onclick="window.leaveMpAndRefresh()">Leave Room</button>
+        </div>
+        ${mpRoom.mode === "pinkslip" ? `
+          <div class="pot-box">
+            <b>🎰 Table Pot (${pot.length} Cards Wagered — Winner Takes All):</b>
+            <div class="hand" style="margin:8px 0 0">
+              ${pot.map(entry => cardHTML(mk(entry.card.id, entry.card.t), { mini: 1 })).join("")}
+            </div>
+          </div>
+        ` : ""}
+        <div class="mp-grid">
+          ${players.map(pl => `
+            <div class="mp-player ${pl.alive ? "" : "dead"}">
+              <b>${esc(pl.name)}</b>
+              <div>${pl.alive ? `Ready · Round ${pl.round}` : "💀 Eliminated"}</div>
+            </div>
+          `).join("")}
+        </div>
+        <p class="msg">${players.length < 2 ? "Waiting for at least 1 more player to join…" : "Ready to start!"}</p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="panel">
+      <h2>⚔️ Multiplayer Arena</h2>
+      <p style="color:var(--mut);font-size:13px;margin-top:0">
+        <b>🛡️ Safe Mode:</b> Casual climb with friends—no cards won or lost.<br>
+        <b>🎰 Pink Slip Mode:</b> Wager a card onto the table. Pull the trigger in Russian Roulette after every round—last survivor wins every card in the pot!
+      </p>
+      <div class="row">
+        <select id="mpModeSel">
+          <option value="safe">🛡️ Safe Mode (No Risk)</option>
+          <option value="pinkslip">🎰 Pink Slip Mode (Russian Roulette)</option>
+        </select>
+        <select id="mpWagerSel">
+          ${wagerOptions || `<option value="">No cards in inventory</option>`}
+        </select>
+      </div>
+      <div class="row">
+        <button class="pri" onclick="window.createMpRoom()">Create Room</button>
+        <button onclick="window.quickMatchMp()">⚡ Quick Match</button>
+      </div>
+      <div class="row">
+        <input id="mpJoinCode" maxlength="6" placeholder="Room code" style="width:130px;text-transform:uppercase">
+        <button onclick="window.joinMpRoom()">Join by Code</button>
+      </div>
+      <p class="msg">${esc(mpMsg)}</p>
+    </div>
+
+    <div class="panel">
+      <h2>Open Lobbies</h2>
+      ${openRooms.filter(r => r.status === "lobby").length ? `
+        <table>
+          <tr><th>Code</th><th>Host</th><th>Mode</th><th>Players</th><th></th></tr>
+          ${openRooms.filter(r => r.status === "lobby").map(r => `
+            <tr>
+              <td><b>${esc(r.code)}</b></td>
+              <td>${esc(r.hostName)}</td>
+              <td>${r.mode === "pinkslip" ? "🎰 Pink Slip" : "🛡️ Safe"}</td>
+              <td>${Object.keys(r.players || {}).length}/4</td>
+              <td><button class="pri" onclick="window.joinMpRoom('${esc(r.code)}')">Join</button></td>
+            </tr>
+          `).join("")}
+        </table>
+      ` : `<p class="msg">No open lobbies right now. Create one above!</p>`}
+    </div>
+  `;
+}
+
+window.leaveMpAndRefresh = () => { leaveRoom(); render(); };
+
+function renderProfile() {
+  const rk = rankOf(P.rp || 0);
+  const next = RT[rk + 1];
+  const pct = next ? Math.round(((P.rp - RT[rk]) / (next - RT[rk])) * 100) : 100;
+  const unlockedCount = IDS.reduce((sum, id) => sum + [0, 1, 2, 3].filter(t => (P.col?.[id] || 0) & (1 << t)).length, 0);
+
+  return `
+    <div class="stats">
+      <div class="stat"><small>Runs</small><b>${P.runs || 0}</b></div>
+      <div class="stat"><small>Best Run</small><b>${fmt(P.bestRun || 0)}</b></div>
+      <div class="stat"><small>Best Rounds</small><b>${P.bestRunRounds || 0}</b></div>
+      <div class="stat"><small>High Score</small><b>${fmt(P.bestScore || 0)}</b></div>
+      <div class="stat"><small>Online Wins</small><b>${P.duelWins || 0}</b></div>
+      <div class="stat"><small>Rank</small><b>${RANKS[rk]}</b></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px">
+        <span>${fmt(P.rp || 0)} RP</span>
+        <span style="color:var(--mut)">${next ? `${fmt(next - P.rp)} RP to ${RANKS[rk + 1]}` : "Max Rank"}</span>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="row" style="margin-top:12px;margin-bottom:0;justify-content:space-between">
+        <button onclick="window.openTut()">📖 How to Play</button>
+        <button onclick="window.logout()">Log Out</button>
+      </div>
+    </div>
+    <h2>Card Collection (${unlockedCount} / ${IDS.length * 4})</h2>
+    ${IDS.map(id => `
+      <div class="row" style="justify-content:center">
+        ${[0, 1, 2, 3].map(t => cardHTML(mk(id, t), { mini: 1, lock: !((P.col?.[id] || 0) & (1 << t)) })).join("")}
+      </div>
+    `).join("")}
+  `;
+}
+
+function renderLeaderboard() {
+  const source = lbRows.length ? lbRows : devAccounts;
+  const metricMap = {
+    run: ["bestRun", "Best Run"],
+    score: ["bestScore", "High Score"],
+    rank: ["rp", "Rank Points"],
+    wins: ["duelWins", "Online Wins"]
+  };
+  const [field, title] = metricMap[lbTab] || metricMap.run;
+  const sorted = [...source].sort((a, b) => (b[field] || 0) - (a[field] || 0)).slice(0, 15);
+
+  return `
+    <div class="panel">
+      <div class="row">
+        ${Object.entries(metricMap).map(([k, [, label]]) =>
+          `<button class="${lbTab === k ? "on" : ""}" onclick="window.setLbTab('${k}')">${label}</button>`
+        ).join("")}
+      </div>
+      <table>
+        <tr><th>#</th><th>Player</th><th>Rank</th><th>${title}</th></tr>
+        ${sorted.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><b>${esc(r.name)}</b></td>
+            <td>${RANKS[rankOf(r.rp || 0)]}</td>
+            <td>${fmt(r[field] || 0)}</td>
+          </tr>
+        `).join("")}
+      </table>
+    </div>
+  `;
+}
+
+window.setLbTab = t => { lbTab = t; render(); };
+
+function renderDevPanel() {
+  if (!devOK) {
+    return `
+      <div class="panel">
+        <h2>🛠 Developer Mode</h2>
+        <div class="row">
+          <input id="devPassInput" type="password" placeholder="Developer password" onkeydown="if(event.key==='Enter')window.unlockDev()">
+          <button class="pri" onclick="window.unlockDev()">Unlock</button>
+        </div>
+        <p class="msg bad">${esc(devErr)}</p>
+      </div>
+    `;
+  }
+
+  const list = devAccounts.length ? devAccounts : [P];
+  const target = list.find(a => a.key === devTargetKey) || P;
+  const targetInv = invList(target);
+
+  return `
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>🛠 Developer Control Panel</h2>
+        <button onclick="devOK=false;view='play';render()">Lock Dev</button>
+      </div>
+      <div class="row">
+        <label style="font-size:13px;color:var(--mut)">Target Player:</label>
+        <select onchange="devTargetKey=this.value;render()">
+          ${list.map(a => `<option value="${esc(a.key)}" ${a.key === target.key ? "selected" : ""}>${esc(a.name)} (${a.ban?.status || "active"})</option>`).join("")}
+        </select>
+      </div>
+      <p class="msg">${esc(devErr)}</p>
+    </div>
+
+    <div class="panel">
+      <h2>🎁 Give Cards</h2>
+      <div class="row">
+        <select id="devCardId">
+          ${IDS.map(id => `<option value="${id}">${DEFS[id].e} ${DEFS[id].n}</option>`).join("")}
+        </select>
+        <select id="devCardTier">
+          ${TIERS.map((n, i) => `<option value="${i}">${n}</option>`).join("")}
+        </select>
+        <input id="devCardQty" type="number" min="1" max="99" value="1" style="width:70px">
+        <button class="pri" onclick="window.devGiveCards()">Give</button>
+        <button onclick="window.devUnlockAll()">Unlock All 100</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>🗑️ Revoke Cards from ${esc(target.name)}</h2>
+      ${targetInv.length ? `
+        <div class="row">
+          <select id="devRevokeSel">
+            ${targetInv.map(x => `<option value="${x.c.id}:${x.c.t}">${DEFS[x.c.id].e} ${DEFS[x.c.id].n} · ${TIERS[x.c.t]} (Owned: ${x.n})</option>`).join("")}
+          </select>
+          <input id="devRevokeQty" type="number" min="1" max="99" value="1" style="width:70px">
+          <button onclick="window.devRevokeCards()">Revoke</button>
+          <button style="border-color:#ef444488;color:#fca5a5" onclick="window.devWipeCards()">Wipe All Cards</button>
+        </div>
+      ` : `<p class="msg">Target player owns no cards.</p>`}
+    </div>
+
+    <div class="panel">
+      <h2>📈 Edit Stats & Moderation</h2>
+      <div class="row">
+        <label style="font-size:12px">RP:</label>
+        <input id="devRpInput" type="number" value="${target.rp || 0}" style="width:95px">
+        <label style="font-size:12px">Wins:</label>
+        <input id="devWinsInput" type="number" value="${target.duelWins || 0}" style="width:75px">
+        <button class="pri" onclick="window.devGrantStats()">Save Stats</button>
+      </div>
+      <div class="row">
+        <input id="devBanReason" placeholder="Suspension / ban reason" style="flex:1">
+        <input id="devBanHours" type="number" min="1" value="24" style="width:75px" title="Hours">
+      </div>
+      <div class="row">
+        <button onclick="window.devModeration('suspend')">⏳ Suspend</button>
+        <button style="border-color:#ef444488;color:#fca5a5" onclick="window.devModeration('ban')">🚫 Permanent Ban</button>
+        <button onclick="window.devModeration('reinstate')">✅ Reinstate</button>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const app = $("#app");
+  if (!app) return;
+  if (!P) {
+    app.innerHTML = renderAuthScreen() + renderTutorialModal();
+    return;
+  }
+
+  const rk = rankOf(P.rp || 0);
+  const next = RT[rk + 1];
+  const pct = next ? Math.round(((P.rp - RT[rk]) / (next - RT[rk])) * 100) : 100;
+  const totalCards = Object.values(P.inv || {}).reduce((a, b) => a + b, 0);
+
+  const tabs = [
+    ["play", "🎴", "Play"],
+    ["mp", "⚔️", "Online"],
+    ["profile", "👤", "Profile"],
+    ["lb", "🏆", "Ranks"],
+    ...(devOK ? [["dev", "🛠", "Dev"]] : [])
+  ];
+
+  let mainHTML = "";
+  if (view === "play") {
+    mainHTML = `
+      <div class="hero">
+        <div class="logo">NUMBER<br>CLIMB</div>
+        <p class="msg">Chain cards, trigger synergies, and climb through 5 cosmic zones.</p>
+        <button class="pri play" onclick="window.startRun()">▶ PLAY SOLO</button>
+        <div class="row" style="justify-content:center">
+          <button onclick="window.go('mp')">⚔️ Multiplayer (Safe & Pink Slip)</button>
+          <button onclick="window.openTut()">📖 Tutorial</button>
+        </div>
+        <div class="fan">
+          ${["nova", "void", "jackpot"].map((id, i) => cardHTML(mk(id, i + 1), { mini: 1 })).join("")}
+        </div>
+      </div>
+    `;
+  } else if (view === "game" && G) {
+    mainHTML = renderGame();
+  } else if (view === "mp") {
+    mainHTML = renderMultiplayer();
+  } else if (view === "profile") {
+    mainHTML = renderProfile();
+  } else if (view === "lb") {
+    mainHTML = renderLeaderboard();
+  } else if (view === "dev") {
+    mainHTML = renderDevPanel();
+  }
+
+  app.innerHTML = `
+    <div class="hud">
+      <div class="av" title="Double-click for Dev Mode" ondblclick="view='dev';render()">${rk + 1}</div>
+      <div class="hi">
+        <b>${esc(P.name)}</b>
+        <small>${RANKS[rk]} · ${offline ? "Local" : "Online"}</small>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <button style="padding:5px 10px" onclick="window.toggleAudio()">${AudioEngine.isMuted() ? "🔇" : "🔊"}</button>
+      <div class="chip">🃏 ${totalCards}</div>
+    </div>
+    <div class="main">${mainHTML}</div>
+    <nav class="nav">
+      ${tabs.map(([k, icon, label]) =>
+        `<button class="${view === k || (k === "play" && view === "game") ? "on" : ""}" onclick="window.go('${k}')"><span>${icon}</span>${label}</button>`
+      ).join("")}
+    </nav>
+    ${renderTutorialModal()}
+  `;
+}
+
+window.toggleAudio = () => { AudioEngine.toggleMute(); render(); };
+window.toggleCloudSetup = () => { showCloudSetup = !showCloudSetup; cloudSetupMsg = ""; render(); };
+window.saveCloudConfig = () => {
+  try {
+    const rawText = ($("#fbCfgInput")?.value || "").trim();
+    const normalized = rawText.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+    const parsed = JSON.parse(normalized || "{}");
+    if (!parsed.apiKey || !parsed.projectId) {
+      cloudSetupMsg = "Config must include at least apiKey and projectId.";
+      return render();
+    }
+    localStorage.setItem("nc_firebase_config", JSON.stringify(parsed));
+    window.location.reload();
+  } catch (e) {
+    cloudSetupMsg = "Invalid JSON format. Paste a valid Firebase config object.";
+    render();
+  }
+};
+window.clearCloudConfig = () => {
+  localStorage.removeItem("nc_firebase_config");
+  window.location.reload();
+};
+
+initCloud();
+</script>
+</body>
+</html>
